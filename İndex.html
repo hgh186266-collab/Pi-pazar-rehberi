@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi Pazar & Esnaf Rehberi</title>
+  <script src="https://minepi.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f2f8; margin: 0; padding: 0; color: #222; }
+    header { background: linear-gradient(135deg, #592682, #8a3ffc); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 5px 0 15px; font-size: 13px; opacity: 0.9; }
+    .btn { background: #fbb03b; color: #222; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-purple { background: #592682; color: white; width: 100%; margin-top: 10px; }
+    .container { padding: 16px; max-width: 600px; margin: auto; }
+    .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .card h3 { margin: 0 0 6px; color: #592682; }
+    .price { font-weight: bold; color: #d98200; font-size: 16px; margin: 8px 0; }
+    input, textarea { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+    .badge { background: #eee4f7; color: #592682; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Pi Pazar & Esnaf Rehberi</h1>
+  <p>Pi ile Güvenli Yerel Alışveriş ve Hizmet Ağı</p>
+  <button id="loginBtn" class="btn" onclick="loginWithPi()">Pi ile Giriş Yap</button>
+  <div id="userInfo" style="display:none; font-weight:bold; margin-top:8px;"></div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3>+ Yeni İlan / Hizmet Ekle</h3>
+    <input type="text" id="title" placeholder="Ürün veya Hizmet Adı (Örn: Logo Tasarımı, Bal)">
+    <input type="text" id="city" placeholder="Şehir / Bölge (Örn: Zaho, Şırnak, İstanbul)">
+    <input type="number" id="price" step="0.1" placeholder="Fiyat (Pi cinsinden, Örn: 5)">
+    <textarea id="desc" rows="2" placeholder="Kısa açıklama ve iletişim bilgisi..."></textarea>
+    <button class="btn btn-purple" onclick="addListing()">İlanı Yayınla</button>
+  </div>
+
+  <h3 style="color:#592682; margin-left:4px;">Aktif Vitrin İlanları</h3>
+  <div id="listings"></div>
+</div>
+
+<script>
+  const Pi = window.Pi;
+  Pi.init({ version: "2.0", sandbox: false });
+
+  let currentUser = null;
+
+  let items = JSON.parse(localStorage.getItem('piMarketItems')) || [
+    { id: 1, title: "Profesyonel Grafik & Logo Tasarımı", city: "Online / Tüm Bölgeler", price: 15, desc: "İşletmeniz için modern logo ve kartvizit tasarımı.", seller: "PiStudio" },
+    { id: 2, title: "Doğal Süzme Çiçek Balı (1 Kg)", city: "Bölgesel Teslimat", price: 8.5, desc: "Katkısız yayla balı, Pi ile kapıda veya elden teslim.", seller: "YaylaKoop" },
+    { id: 3, title: "Web Sitesi & Mobil Uygulama Danışmanlığı", city: "Online", price: 25, desc: "Pi ekosistemi için proje ve teknik destek.", seller: "DevHelper" }
+  ];
+
+  function renderItems() {
+    const container = document.getElementById('listings');
+    container.innerHTML = '';
+    items.forEach(item => {
+      container.innerHTML += `
+        <div class="card">
+          <span class="badge">${item.city}</span>
+          <h3>${item.title}</h3>
+          <p style="font-size:14px; color:#555;">${item.desc}</p>
+          <div class="price">${item.price} π</div>
+          <button class="btn btn-purple" onclick="buyWithPi('${item.title}', ${item.price})">Pi ile Satın Al</button>
+        </div>
+      `;
+    });
+  }
+
+  async function loginWithPi() {
+    try {
+      const scopes = ['username', 'payments'];
+      const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+      currentUser = auth.user;
+      document.getElementById('loginBtn').style.display = 'none';
+      const userDiv = document.getElementById('userInfo');
+      userDiv.style.display = 'block';
+      userDiv.innerText = "Hoş geldin, @" + currentUser.username;
+    } catch (err) {
+      alert("Giriş işlemi sadece Pi Browser üzerinden yapılabilir.");
+    }
+  }
+
+  function onIncompletePaymentFound(payment) {
+    console.log("Tamamlanmamış ödeme:", payment);
+  }
+
+  function addListing() {
+    const title = document.getElementById('title').value;
+    const city = document.getElementById('city').value;
+    const price = parseFloat(document.getElementById('price').value);
+    const desc = document.getElementById('desc').value;
+
+    if (!title || !city || !price || !desc) {
+      alert("Lütfen tüm alanları doldurun.");
+      return;
+    }
+
+    items.unshift({
+      id: Date.now(),
+      title, city, price, desc,
+      seller: currentUser ? currentUser.username : "PiKullanicisi"
+    });
+
+    localStorage.setItem('piMarketItems', JSON.stringify(items));
+    renderItems();
+    document.getElementById('title').value = '';
+    document.getElementById('city').value = '';
+    document.getElementById('price').value = '';
+    document.getElementById('desc').value = '';
+    alert("İlanınız vitrine eklendi!");
+  }
+
+  async function buyWithPi(itemTitle, amount) {
+    if (!currentUser) {
+      await loginWithPi();
+      if (!currentUser) return;
+    }
+    try {
+      Pi.createPayment({
+        amount: amount,
+        memo: "Pi Pazar Siparişi: " + itemTitle,
+        metadata: { product: itemTitle }
+      }, {
+        onReadyForServerApproval: function(paymentId) {
+          alert("Ödeme başlatıldı! ID: " + paymentId);
+        },
+        onReadyForServerCompletion: function(paymentId, txid) {
+          alert("Ödeme başarıyla tamamlandı!");
+        },
+        onCancel: function(paymentId) {
+          alert("Ödeme iptal edildi.");
+        },
+        onError: function(error, payment) {
+          alert("Ödeme sırasında bir hata oluştu.");
+        }
+      });
+    } catch (e) {
+      alert("Lütfen işlemi Pi Browser içinden deneyin.");
+    }
+  }
+
+  renderItems();
+</script>
+</body>
+</html>
