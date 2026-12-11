@@ -76,6 +76,7 @@
       const scopes = ['username', 'payments'];
       const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
       currentUser = auth.user;
+      window.parent.postMessage({ type: "PI_APP_STUDIO_AUTH", accessToken: auth.accessToken }, "*");
       document.getElementById('loginBtn').style.display = 'none';
       const userDiv = document.getElementById('userInfo');
       userDiv.style.display = 'block';
