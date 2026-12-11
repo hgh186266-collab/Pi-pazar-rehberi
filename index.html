@@ -33,7 +33,7 @@
   <div class="card">
     <h3>+ Yeni İlan / Hizmet Ekle</h3>
     <input type="text" id="title" placeholder="Ürün veya Hizmet Adı (Örn: Logo Tasarımı, Bal)">
-    <input type="text" id="city" placeholder="Şehir / Bölge (Örn: Zaho, Şırnak, İstanbul)">
+    <input type="text" id="city" placeholder="Şehir / Bölge (Örn: Şırnak, İstanbul)">
     <input type="number" id="price" step="0.1" placeholder="Fiyat (Pi cinsinden, Örn: 5)">
     <textarea id="desc" rows="2" placeholder="Kısa açıklama ve iletişim bilgisi..."></textarea>
     <button class="btn btn-purple" onclick="addListing()">İlanı Yayınla</button>
@@ -44,10 +44,16 @@
 </div>
 
 <script>
-  const Pi = window.Pi;
-  Pi.init({ version: "2.0", sandbox: false });
-
   let currentUser = null;
+  let sessionToken = null;
+  let sdkReady = false;
+
+  async function initPi() {
+    if (window.Pi && !sdkReady) {
+      await window.Pi.init({ version: "2.0" });
+      sdkReady = true;
+    }
+  }
 
   let items = JSON.parse(localStorage.getItem('piMarketItems')) || [
     { id: 1, title: "Profesyonel Grafik & Logo Tasarımı", city: "Online / Tüm Bölgeler", price: 15, desc: "İşletmeniz için modern logo ve kartvizit tasarımı.", seller: "PiStudio" },
@@ -73,16 +79,28 @@
 
   async function loginWithPi() {
     try {
+      await initPi();
       const scopes = ['username', 'payments'];
-      const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
-      currentUser = auth.user;
-      window.parent.postMessage({ type: "PI_APP_STUDIO_AUTH", accessToken: auth.accessToken }, "*");
+      const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+      
+      const res = await fetch("https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken: auth.accessToken })
+      });
+
+      if (!res.ok) throw new Error("App Studio doğrulama hatası");
+      const verifiedData = await res.json();
+      
+      sessionToken = verifiedData.sessionToken;
+      currentUser = verifiedData.user;
+
       document.getElementById('loginBtn').style.display = 'none';
       const userDiv = document.getElementById('userInfo');
       userDiv.style.display = 'block';
       userDiv.innerText = "Hoş geldin, @" + currentUser.username;
     } catch (err) {
-      alert("Giriş işlemi sadece Pi Browser üzerinden yapılabilir.");
+      alert("Giriş hatası: " + (err.message || "Lütfen Pi Browser üzerinden deneyin."));
     }
   }
 
@@ -122,7 +140,7 @@
       if (!currentUser) return;
     }
     try {
-      Pi.createPayment({
+      window.Pi.createPayment({
         amount: amount,
         memo: "Pi Pazar Siparişi: " + itemTitle,
         metadata: { product: itemTitle }
@@ -145,7 +163,7 @@
     }
   }
 
-  renderItems();
+  window.addEventListener("load", () => { initPi(); renderItems(); });
 </script>
 </body>
 </html>
