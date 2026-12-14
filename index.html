@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pazar &amp; Esnaf Rehberi for pi</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <title>Pazar &amp; Esnaf Rehberi for Pi</title>
+  <script src="https://sdk.minepi.com"></s4cript>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f2f8; margin: 0; padding: 0; color: #222; }
     header { background: linear-gradient(135deg, #592682, #8a3ffc); color: white; padding: 20px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
@@ -28,7 +28,7 @@
 <body>
 
 <header>
-  <h1>Pazar &amp; Esnaf Rehberi for pi</h1>
+  <h1>Pazar &amp; Esnaf Rehberi for Pi</h1>
   <p>Pi ile Güvenli Yerel Alışveriş ve Esnaf Ağı</p>
   <button id="loginBtn" class="btn" onclick="loginWithPi()">Pi ile Giriş Yap</button>
   <div id="userInfo" style="display:none; font-weight:bold; margin-top:8px;"></div>
@@ -39,15 +39,15 @@
     <h3>+ Yeni İlan / Hizmet Ekle</h3>
     <input type="text" id="title" placeholder="Ürün veya Hizmet Adı (Örn: Doğal Bal, Logo Tasarımı)">
     <select id="category">
-      <option value="Yerel Gıda">Kategori: Yerel Gıda & Tarım</option>
-      <option value="Dijital & Hizmet">Kategori: Dijital & Profesyonel Hizmet</option>
-      <option value="El Sanatları">Kategori: El Sanatları & Tekstil</option>
-      <option value="Diğer">Kategori: Elektronik & Diğer</option>
+      <option value="Yerel Gıda">Kategori: Yerel Gıda &amp; Tarım</option>
+      <option value="Dijital & Hizmet">Kategori: Dijital &amp; Profesyonel Hizmet</option>
+      <option value="El Sanatları">Kategori: El Sanatları &amp; Tekstil</option>
+      <option value="Diğer">Kategori: Elektronik &amp; Diğer</option>
     </select>
     <input type="text" id="city" placeholder="Şehir / Bölge (Örn: Zaho, Şırnak, İstanbul)">
     <input type="number" id="price" step="0.1" placeholder="Fiyat (Pi cinsinden, Örn: 5)">
     <textarea id="desc" rows="2" placeholder="Açıklama ve teslimat/iletişim bilgisi..."></textarea>
-    <button class="btn btn-purple" onclick="addListing()">İlanı Yayınla</button>
+    <button class="btn btn-purple" id="publishBtn" onclick="addListing()">İlanı Canlı Vitrine Yayınla</button>
   </div>
 
   <div class="card" style="padding: 12px;">
@@ -57,26 +57,38 @@
   <div class="tabs" id="categoryTabs">
     <button class="tab active" onclick="setFilter('Tümü', this)">Tümü</button>
     <button class="tab" onclick="setFilter('Yerel Gıda', this)">Yerel Gıda</button>
-    <button class="tab" onclick="setFilter('Dijital & Hizmet', this)">Dijital & Hizmet</button>
+    <button class="tab" onclick="setFilter('Dijital & Hizmet', this)">Dijital &amp; Hizmet</button>
     <button class="tab" onclick="setFilter('El Sanatları', this)">El Sanatları</button>
     <button class="tab" onclick="setFilter('Diğer', this)">Diğer</button>
   </div>
 
-  <h3 style="color:#592682; margin: 4px 0 10px 4px;">Aktif Vitrin İlanları</h3>
-  <div id="listings"></div>
+  <h3 style="color:#592682; margin: 4px 0 10px 4px;">Canlı Topluluk İlanları</h3>
+  <div id="listings">Yükleniyor...</div>
+
+  <div class="card" style="font-size:12px; color:#666; text-align:center; margin-top:20px;">
+    <strong>Pazar &amp; Esnaf Rehberi for Pi</strong><br>
+    Local Bazaar &amp; Merchant Directory for Pi Network Pioneers.<br><br>
+    <strong>Privacy Policy / Gizlilik Politikası:</strong><br>
+    This application uses Pi Network SDK solely for user authentication (@username) and Pi payment processing. No personal data is sold or shared with third parties.<br>
+    <em>Bu uygulama yalnızca Pi kimlik doğrulaması ve Pi ödemeleri için Pi SDK kullanır; hiçbir kişisel veri üçüncü taraflarla paylaşılmaz.</em>
+  </div>
 </div>
-<div class="card" style="font-size:12px; color:#666; text-align:center; margin-top:20px;">
-  <strong>Pazar &amp; Esnaf Rehberi for Pi</strong><br>
-  Local Bazaar &amp; Merchant Directory for Pi Network Pioneers.<br><br>
-  <strong>Privacy Policy / Gizlilik Politikası:</strong><br>
-  This application uses Pi Network SDK solely for user authentication (@username) and Pi payment processing. No personal data is sold or shared with third parties.<br>
-  <em>Bu uygulama yalnızca Pi kimlik doğrulaması ve Pi ödemeleri için Pi SDK kullanır; hiçbir kişisel veri üçüncü taraflarla paylaşılmaz.</em>
-</div>
+
 <script>
   let currentUser = null;
-  let sessionToken = null;
   let sdkReady = false;
   let selectedCategory = 'Tümü';
+  const DB_NAME = "pazar-rehberi-for-pi-default-rtdb";
+  const DB_URL = "https://" + DB_NAME + "about:sanitized";
+
+  const defaultItems = [
+    { id: 1, title: "Doğal Süzme Yayla & Çiçek Balı (1 Kg)", category: "Yerel Gıda", city: "Zaho / Şırnak Bölgesi", price: 8.5, desc: "Katkısız doğal üretim, Pi ile güvenli teslimat.", seller: "YaylaKoop" },
+    { id: 2, title: "Profesyonel Grafik & Logo Tasarımı", category: "Dijital & Hizmet", city: "Online / Tüm Bölgeler", price: 15, desc: "İşletmeniz için modern logo ve kurumsal kimlik tasarımı.", seller: "PiStudio" },
+    { id: 3, title: "El Dokuma Yöresel Kilim & Halı", category: "El Sanatları", city: "Bölgesel Kargo", price: 35, desc: "Tamamen el emeği doğal kök boya dokuma.", seller: "AnadoluSanat" },
+    { id: 4, title: "Web Sitesi & Pi Uygulama Danışmanlığı", category: "Dijital & Hizmet", city: "Online", price: 25, desc: "Pi ekosistemi için teknik destek ve kurulum.", seller: "DevHelper" }
+  ];
+
+  let items = [...defaultItems];
 
   async function initPi() {
     if (window.Pi && !sdkReady) {
@@ -85,12 +97,19 @@
     }
   }
 
-  let items = JSON.parse(localStorage.getItem('piMarketItemsV2')) || [
-    { id: 1, title: "Doğal Süzme Yayla & Çiçek Balı (1 Kg)", category: "Yerel Gıda", city: "Zaho / Şırnak Bölgesi", price: 8.5, desc: "Katkısız doğal üretim, Pi ile güvenli teslimat.", seller: "YaylaKoop" },
-    { id: 2, title: "Profesyonel Grafik & Logo Tasarımı", category: "Dijital & Hizmet", city: "Online / Tüm Bölgeler", price: 15, desc: "İşletmeniz için modern logo ve kurumsal kimlik tasarımı.", seller: "PiStudio" },
-    { id: 3, title: "El Dokuma Yöresel Kilim & Halı", category: "El Sanatları", city: "Bölgesel Kargo", price: 35, desc: "Tamamen el emeği doğal kök boya dokuma.", seller: "AnadoluSanat" },
-    { id: 4, title: "Web Sitesi & Pi Uygulama Danışmanlığı", category: "Dijital & Hizmet", city: "Online", price: 25, desc: "Pi ekosistemi için teknik destek ve kurulum.", seller: "DevHelper" }
-  ];
+  async function loadListings() {
+    try {
+      const res = await fetch(DB_URL);
+      const data = await res.json();
+      if (data) {
+        const liveItems = Object.values(data).reverse();
+        items = [...liveItems, ...defaultItems];
+      }
+    } catch (e) {
+      console.log("Veritabanı okuma:", e);
+    }
+    renderItems();
+  }
 
   function setFilter(cat, el) {
     selectedCategory = cat;
@@ -106,7 +125,7 @@
 
     const filtered = items.filter(item => {
       const matchCat = selectedCategory === 'Tümü' || item.category === selectedCategory;
-      const matchText = item.title.toLowerCase().includes(q) || item.city.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+      const matchText = (item.title || '').toLowerCase().includes(q) || (item.city || '').toLowerCase().includes(q) || (item.desc || '').toLowerCase().includes(q);
       return matchCat && matchText;
     });
 
@@ -136,23 +155,18 @@
     try {
       await initPi();
       const scopes = ['username', 'payments'];
-      const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
-    
-currentUser = auth.user;
+      const auth = await window.Pi.authenticate(scopes, function(p) {});
+      currentUser = auth.user;
       document.getElementById('loginBtn').style.display = 'none';
       const userDiv = document.getElementById('userInfo');
       userDiv.style.display = 'block';
       userDiv.innerText = "Hoş geldin, @" + currentUser.username;
     } catch (err) {
-      alert("Giriş hatası: " + (err.message || "Lütfen Pi Browser üzerinden deneyin."));
+      alert("Lütfen Pi Browser üzerinden giriş yapın.");
     }
   }
 
-  function onIncompletePaymentFound(payment) {
-    console.log("Tamamlanmamış ödeme:", payment);
-  }
-
-  function addListing() {
+  async function addListing() {
     const title = document.getElementById('title').value;
     const category = document.getElementById('category').value;
     const city = document.getElementById('city').value;
@@ -164,19 +178,33 @@ currentUser = auth.user;
       return;
     }
 
-    items.unshift({
+    const btn = document.getElementById('publishBtn');
+    btn.disabled = true;
+    btn.innerText = "Yayınlanıyor...";
+
+    const newItem = {
       id: Date.now(),
       title, category, city, price, desc,
       seller: currentUser ? currentUser.username : "Sira74289"
-    });
+    };
 
-    localStorage.setItem('piMarketItemsV2', JSON.stringify(items));
-    renderItems();
-    document.getElementById('title').value = '';
-    document.getElementById('city').value = '';
-    document.getElementById('price').value = '';
-    document.getElementById('desc').value = '';
-    alert("İlanınız vitrine eklendi!");
+    try {
+      await fetch(DB_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newItem)
+      });
+      await loadListings();
+      document.getElementById('title').value = '';
+      document.getElementById('city').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('desc').value = '';
+      alert("İlanınız canlı topluluk vitrinine eklendi! Artık tüm kullanıcılar görebilir.");
+    } catch (e) {
+      alert("Bağlantı hatası, tekrar deneyin.");
+    }
+    btn.disabled = false;
+    btn.innerText = "İlanı Canlı Vitrine Yayınla";
   }
 
   async function buyWithPi(itemTitle, amount) {
@@ -187,28 +215,3 @@ currentUser = auth.user;
     try {
       window.Pi.createPayment({
         amount: amount,
-        memo: "Pi Pazar Siparişi: " + itemTitle,
-        metadata: { product: itemTitle }
-      }, {
-        onReadyForServerApproval: function(paymentId) {
-          alert("Ödeme başlatıldı! ID: " + paymentId);
-        },
-        onReadyForServerCompletion: function(paymentId, txid) {
-          alert("Ödeme başarıyla tamamlandı!");
-        },
-        onCancel: function(paymentId) {
-          alert("Ödeme iptal edildi.");
-        },
-        onError: function(error, payment) {
-          alert("Ödeme sırasında bir hata oluştu.");
-        }
-      });
-    } catch (e) {
-      alert("Lütfen işlemi Pi Browser içinden deneyin.");
-    }
-  }
-
-  window.addEventListener("load", () => { initPi(); renderItems(); });
-</script>
-</body>
-</html>
