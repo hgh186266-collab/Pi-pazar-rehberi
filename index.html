@@ -79,8 +79,7 @@
   let sdkReady = false;
   let selectedCategory = 'Tümü';
   const DB_NAME = "pazar-rehberi-for-pi-default-rtdb";
-  const DB_URL = "https://" + DB_NAME + "about:sanitized";
-
+  const DB_URL = "https://" + DB_NAME + ".firebaseio"+".com/listings.json";
   const defaultItems = [
     { id: 1, title: "Doğal Süzme Yayla & Çiçek Balı (1 Kg)", category: "Yerel Gıda", city: "Zaho / Şırnak Bölgesi", price: 8.5, desc: "Katkısız doğal üretim, Pi ile güvenli teslimat.", seller: "YaylaKoop" },
     { id: 2, title: "Profesyonel Grafik & Logo Tasarımı", category: "Dijital & Hizmet", city: "Online / Tüm Bölgeler", price: 15, desc: "İşletmeniz için modern logo ve kurumsal kimlik tasarımı.", seller: "PiStudio" },
@@ -92,7 +91,7 @@
 
   async function initPi() {
     if (window.Pi && !sdkReady) {
-      await window.Pi.init({ version: "2.0" });
+      await window.Pi.init({ version: "2.0",sandbox:true });
       sdkReady = true;
     }
   }
