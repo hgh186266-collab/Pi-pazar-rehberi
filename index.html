@@ -206,12 +206,49 @@
     btn.disabled = false;
     btn.innerText = "İlanı Canlı Vitrine Yayınla";
   }
+btn.disabled = false;
+    btn.innerText = "İlanı Canlı Vitrine Yayınla";
+  }
 
   async function buyWithPi(itemTitle, amount) {
     if (!currentUser) {
       await loginWithPi();
       if (!currentUser) return;
     }
+
     try {
       window.Pi.createPayment({
-        amount: amount,
+        amount: parseFloat(amount),
+        memo: "Pazar & Esnaf Rehberi: " + itemTitle,
+        metadata: {
+          item: itemTitle,
+          buyer: currentUser.username
+        }
+      }, {
+        onReadyForServerApproval: function(paymentId) {
+          console.log("Sunucu onayı bekleniyor. Payment ID:", paymentId);
+        },
+        onReadyForServerCompletion: function(paymentId, txid) {
+          console.log("Ödeme tamamlandı:", paymentId, txid);
+          alert("Ödeme işleminiz başarıyla başlatıldı! İşlem No: " + txid);
+        },
+        onCancel: function(paymentId) {
+          alert("Ödeme işlemi iptal edildi.");
+        },
+        onError: function(error, payment) {
+          console.error("Ödeme hatası:", error);
+          alert("Ödeme sırasında bir hata oluştu: " + error.message);
+        }
+      });
+    } catch (err) {
+      console.error("Pi Ödeme Hatası:", err);
+      alert("Lütfen işlemi Pi Browser üzerinden gerçekleştirin.");
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadListings();
+  });
+</script>
+</body>
+</html>
