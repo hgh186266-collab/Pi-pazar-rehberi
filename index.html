@@ -199,25 +199,21 @@
       document.getElementById('city').value = '';
       document.getElementById('price').value = '';
       document.getElementById('desc').value = '';
-      alert("İlanınız canlı topluluk vitrinine eklendi! Artık tüm kullanıcılar görebilir.");
-    } catch (e) {
-      alert("Bağlantı hatası, tekrar deneyin.");
-    }
-    btn.disabled = false;
-    btn.innerText = "İlanı Canlı Vitrine Yayınla";
+      alert("İlanınız canlı topluluk vitrinine eklendi!");
+  } catch (e) {
+    alert("Bağlantı hatası, tekrar deneyin.");
   }
-btn.disabled = false;
-    btn.innerText = "İlanı Canlı Vitrine Yayınla";
+  btn.disabled = false;
+  btn.innerText = "İlanı Canlı Vitrine Yayınla";
+}
+
+async function buyWithPi(itemTitle, amount) {
+  if (!currentUser) {
+    await loginWithPi();
+    if (!currentUser) return;
   }
 
-  async function buyWithPi(itemTitle, amount) {
-    if (!currentUser) {
-      await loginWithPi();
-      if (!currentUser) return;
-    }
-
-    try {
-      window.Pi.createPayment({
+  try {window.Pi.createPayment({
         amount: parseFloat(amount),
         memo: "Pazar & Esnaf Rehberi: " + itemTitle,
         metadata: {
