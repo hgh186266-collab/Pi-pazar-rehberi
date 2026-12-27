@@ -161,10 +161,9 @@
       userDiv.style.display = 'block';
       userDiv.innerText = "Hoş geldin, @" + currentUser.username;
     } catch (err) {
-      alert("Lütfen Pi Browser üzerinden giriş yapın.");
-    }
+alert("Pi Hata: " + (err && err.message ? err.message : JSON.stringify(err)));
   }
-
+}
   async function addListing() {
     const title = document.getElementById('title').value;
     const category = document.getElementById('category').value;
